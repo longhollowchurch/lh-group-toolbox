@@ -1,13 +1,13 @@
 {% comment %} {% include '~~/Assets/Lava/GroupDetail.lava' %} {% endcomment %}
 /-
     Customized Lava:
-    Check the group member role before displaying sections. 
-	Group Description and details: Hidden from non-leader role users. 
+    Check the group member role before displaying sections.
+	Group Description and details: Hidden from non-leader role users.
 	Roster tab and heading of Active Members: Hidden from non-leader role users.
 	Member contact info: Hidden from non-leader role users. Because of Serving Teams having a Team Leader role that can see contact info of members
 	    but cannot edit group details and connot add/remove members, there is a variable being set for the currentPerson if they have the group member role
 	    of IsLeader.
-	Leader contact info: email and mobile number shown to all. Address and other phone number types are Hidden from non-leader role users 
+	Leader contact info: email and mobile number shown to all. Address and other phone number types are Hidden from non-leader role users
 	Map image at the top of the page is removed to save real estate and de-clutter
     Inactive members now display in a well box like Pending members, visible to leaders/managers only.
     Order: Active Members → Pending well → Inactive well
@@ -26,7 +26,7 @@
                 {% break %}
             {% endif %}
         {% endfor %}
-        
+
 	{% assign countActive = -1 %}
 	{% assign countInactive = -1 %}
 	{% assign countPending = -1 %}
@@ -59,27 +59,27 @@
 
 
 	<h1 class="mt-4">{{ Group.Name }}</h1>
-	
+
     {% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
     	{{ Group.Description | FromMarkdown }}
-    
+
     	{% if Group.GroupType.GroupCapacityRule != 'None' and  Group.GroupCapacity != '' %}
     		{% assign warningLevel = 'warning' %}
-    
+
     		{% if Group.GroupType.GroupCapacityRule == 'Hard' %}
     			{% assign warningLevel = 'danger' %}
     		{% endif %}
-    
+
     		{% assign activeMemberCount = countActive | Plus:1 %} {% comment %}the counter is zero based{% endcomment %}
     		{% assign overageAmount = activeMemberCount | Minus:Group.GroupCapacity %}
-    
+
     		{% if overageAmount > 0 %}
     			<div class="alert alert-{{ warningLevel }} margin-t-sm">This group is over capacity by {{ overageAmount }} {{ 'individual' | PluralizeForQuantity:overageAmount }}.</div>
     		{% endif %}
     	{% endif %}
-    
+
     	<div class="row">
-    		
+
     		{% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
         		<div class="col-md-6">
         		<h4>Group Details</h4>
@@ -88,12 +88,12 @@
         		{% endfor %}
         		</div>
     		{% endif %}
-    
+
     		<div class="col-md-6">
     		<h4>Leaders</h4>
     		<ul>
     			{% for member in Group.Members %}
-    
+
     			{% if member.GroupRole.IsLeader %}
     			<li>
     			{{ member.Person.FullName }} <small>({{ member.GroupRole.Name }})</small>
@@ -104,27 +104,27 @@
     		</div>
     	</div>
     {% endif %}
-    
+
     {% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
         //- BUTTON FOR GROUP LEADERS TO GO TO THE REQUEST CHANGES FORM
             <p>
-                <a href="{{ '3114' | PageRoute }}?Group={{ Group.Guid }}&Person={{ CurrentPerson.PrimaryAliasGuid }}" 
+                <a href="{{ '3114' | PageRoute }}?Group={{ Group.Guid }}&Person={{ CurrentPerson.PrimaryAliasGuid }}"
                        class="btn btn-default btn-xs" target="_blank">
                         <i class="fa fa-pencil"></i> Request Group Changes
                     </a>
             </p>
     {% endif %}
-	
+
 	{% if AllowedActions.Administrate == true %} //- Changed from AllowedActions.Edit
 	<div class="actions margin-v-md clearfix">
 		<a class="btn btn-default btn-sm pull-right" href="#" onclick="{{ Group.Id | Postback:'EditGroup' }}">Edit</a>
 	</div>
 	{% endif %}
-    
+
     {% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
     	{% if LinkedPages.RosterPage != empty %}
     		{% if LinkedPages.AttendancePage != empty or Group.GroupType.TakesAttendance == 'False' %}
-    
+
     			<ul class="nav nav-tabs margin-v-lg">
     				{% if LinkedPages.RosterPage != '' %}
     					{% if LinkedPages.RosterPage == CurrentPage.Path %}
@@ -133,7 +133,7 @@
     						<li role="presentation"><a href="{{ LinkedPages.RosterPage }}?GroupId={{ Group.Id }}">Roster</a></li>
     					{% endif %}
     				{% endif %}
-    
+
     				{% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
         				{% if LinkedPages.AttendancePage != '' and Group.GroupType.TakesAttendance == 'True' %}
         					{% if LinkedPages.AttendancePage == CurrentPage.Path %}
@@ -155,9 +155,8 @@
 			{% assign icountActive = 0 %}
 
 			{% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
-				<div class="well">
-				<h4>Active Members</h4>
-			{% endif %}
+			    <h4>Active Members</h4>
+		    {% endif %}
 
 			{% for member in Group.Members %}
 
@@ -186,7 +185,7 @@
     							{% assign memberEmail =  member.Person.Email %}
     							{% if memberEmail != '' %}
     							    <br /><a href="mailto:{{ memberEmail }}">{{ memberEmail }}</a>
-    							{% endif %}    
+    							{% endif %}
     							{% assign memberAddress =  member.Person | Address:'Home','[[FormattedHtmlAddress]]' %}
     							{% if memberAddress != '' %}
     							    <br />{{ memberAddress }}
@@ -206,7 +205,7 @@
         							{% endif %}
     							{% endif %}
 							{% endif %}
-							
+
 						</div>
 
 						{% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
@@ -216,7 +215,7 @@
     							<i class="fa fa-times"></i>
     							</a>
     						{% endif %}
-							<a href="/page/3229?GroupMemberId={{ member.Id }}" class="margin-l-sm">
+							<a href="#" onclick="{{ member.Id | Postback:'EditGroupMember' }}" class="margin-l-sm">
 							<i class="fa fa-pencil"></i>
 							</a>
 						</div>
@@ -236,10 +235,6 @@
 				{% endif %}
 
 			{% endfor %}
-
-			{% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
-				</div>
-			{% endif %}
 
 		{% endif %}
 
@@ -277,12 +272,12 @@
     							{% assign memberEmail =  member.Person.Email %}
     							{% if memberEmail != '' %}
     							    <br /><a href="mailto:{{ memberEmail }}">{{ memberEmail }}</a>
-    							{% endif %}    
+    							{% endif %}
     							{% assign memberAddress =  member.Person | Address:'Home','[[FormattedHtmlAddress]]' %}
     							{% if memberAddress != '' %}
     							    <br />{{ memberAddress }}
     							{% endif %}
-							
+
 						</div>
 
 						{% if AllowedActions.Edit == true or AllowedActions.ManageMembers == true %}
